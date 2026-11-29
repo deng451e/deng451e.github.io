@@ -211,5 +211,18 @@
   })();
 </script>
   <script data-goatcounter="https://deng451e.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <script>
+    // Count clicks on outbound links as GoatCounter events (shown under "Events").
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href]');
+      if (!a || a.getAttribute('href').charAt(0) === '#' || !window.goatcounter || !window.goatcounter.count) return;
+      var text = a.textContent.replace(/\s+/g, ' ').trim();
+      var item = a.closest('.item');
+      var venue = item && a.classList.contains('chip') ? item.querySelector('.venue') : null;
+      if (venue) text = venue.textContent.trim() + ' ' + text;
+      var card = a.closest('section[id]');
+      window.goatcounter.count({ path: (card ? card.id + ': ' : '') + text, title: a.href, event: true });
+    });
+  </script>
 </body>
 </html>

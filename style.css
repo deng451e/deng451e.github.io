@@ -144,7 +144,7 @@ a.item-title { color: var(--link); }
 .item-top .venue { margin-left: 0; vertical-align: 0; }
 
 /* ---------- publications ---------- */
-.authors { margin-top: 3px; font-size: 14px; color: var(--ink-soft); }
+.authors { margin-top: 3px; font-size: 13px; color: var(--ink-soft); }
 .authors b { color: var(--ink); }
 .links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .chip {

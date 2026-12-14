@@ -64,6 +64,10 @@ figcaption { margin: 8px auto 0; color: var(--caption); font-size: 15px; line-he
              font-size: 15px; display: flex; justify-content: space-between; }
 .site-nav a { color: var(--secondary); text-decoration: none; }
 .site-nav a:hover { color: var(--primary); }
+.post-footer { margin-top: 56px; }
+.post-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.post-tags span { display: block; padding: 0 14px; line-height: 34px; font-size: 14px; color: var(--secondary);
+                  background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); }
 </style>
 </head>
 <body>
@@ -102,6 +106,7 @@ figcaption { margin: 8px auto 0; color: var(--caption); font-size: 15px; line-he
 <p>Beyond GDR, the shadow L1 opens a new data path for the LMCache L2. It can be extended to other cases: storage tiers with slow lookups and direct GPU loading, or with limited staging space provided—for example, a GPUDirect Storage (GDS) L2 or shared CXL memory managed by another MP server. Lookups remain asynchronous, as in a standard L2, while data moves to the GPU in a single hop. Besides the existing staging prefetch path, the shadow L1 enriches L2's data paths, so the MP server can accommodate more hardware configurations and dynamic workloads.</p>
 <p><strong>Related pull requests:</strong> <a href="https://github.com/LMCache/LMCache/pull/6207">#6207</a>, <a href="https://github.com/LMCache/LMCache/pull/6411">#6411</a>, <a href="https://github.com/LMCache/LMCache/pull/7076">#7076</a>, <a href="https://github.com/LMCache/LMCache/pull/7013">#7013</a>, <a href="https://github.com/LMCache/LMCache/pull/7148">#7148</a></p>
 </div>
+<footer class="post-footer"><ul class="post-tags"><li><span>LMCache</span></li></ul></footer>
 </article>
 </main>
 <footer class="footer">© 2026 Weishu Deng</footer>

@@ -71,10 +71,13 @@ figcaption { margin: 8px auto 0; color: var(--caption); font-size: 15px; line-he
 .series li { margin: 2px 0; }
 .series a { color: var(--primary); text-decoration: none; box-shadow: 0 1px 0 var(--tertiary); }
 .series a:hover { box-shadow: 0 1px 0 var(--primary); }
+.series-name a { box-shadow: none; }
 .series .current { color: var(--primary); font-weight: 600; }
 .post-footer { margin-top: 56px; }
+.post-tags a { text-decoration: none; }
+.post-tags a:hover { background: var(--border); }
 .post-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-.post-tags span { display: block; padding: 0 14px; line-height: 34px; font-size: 14px; color: var(--secondary);
+.post-tags a { display: block; padding: 0 14px; line-height: 34px; font-size: 14px; color: var(--secondary);
                   background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); }
 </style>
 </head>
@@ -86,7 +89,7 @@ figcaption { margin: 8px auto 0; color: var(--caption); font-size: 15px; line-he
 <h1 class="post-title">Prefetching by Reference with <em>Shadow L1</em></h1>
 <div class="post-meta">Date: December 12, 2026 | Estimated Reading Time: 3 min | Author: Weishu Deng</div>
 </header>
-<nav class="series" aria-label="LMCache series"><div class="series-name">LMCache series</div><ol><li><span class="current">Prefetching by Reference with Shadow L1</span> (this post)</li><li><a href="/blog/cxl-sharing/">Sharing KV Cache over CXL with Shadow L1</a></li></ol></nav>
+<nav class="series" aria-label="LMCache series"><div class="series-name"><a href="/blog/lmcache/">LMCache series</a></div><ol><li><span class="current">Prefetching by Reference with Shadow L1</span> (this post)</li><li><a href="/blog/cxl-sharing/">Sharing KV Cache over CXL with Shadow L1</a></li></ol></nav>
 <details class="toc"><summary>Table of Contents</summary><ul><li><a href="#why-we-need-a-shadow-l1">Why we need a shadow L1</a></li><li><a href="#how-a-shadow-l1-works">How a shadow L1 works</a></li><li><a href="#the-shadow-l1-unblocks-gdr">The shadow L1 unblocks GDR</a></li><li><a href="#evaluations">Evaluations</a></li><li><a href="#future-with-shadow-l1">Future with shadow L1</a></li></ul></details>
 <div class="post-content">
 <p>An LMCache multi-process (MP) server stores the KV cache in tiers and checks them in order on lookup. On a miss in local memory (L1), the lookup extends to L2: local storage or another server's memory. On a match, the MP server first prefetches the KV cache into local L1, and the engine retrieves it when ready. Over time, warm data stays in L1 and cold data is evicted when it fills.</p>
@@ -115,7 +118,7 @@ figcaption { margin: 8px auto 0; color: var(--caption); font-size: 15px; line-he
 <p>Beyond GDR, the shadow L1 opens a new data path for the LMCache L2. It can be extended to other cases: storage tiers with slow lookups and direct GPU loading, or with limited staging space provided—for example, a GPUDirect Storage (GDS) L2 or shared CXL memory managed by another MP server. Lookups remain asynchronous, as in a standard L2, while data moves to the GPU in a single hop. Besides the existing staging prefetch path, the shadow L1 enriches L2's data paths, so the MP server can accommodate more hardware configurations and dynamic workloads.</p>
 <p><strong>Related pull requests:</strong> <a href="https://github.com/LMCache/LMCache/pull/6207">#6207</a>, <a href="https://github.com/LMCache/LMCache/pull/6411">#6411</a>, <a href="https://github.com/LMCache/LMCache/pull/7076">#7076</a>, <a href="https://github.com/LMCache/LMCache/pull/7013">#7013</a>, <a href="https://github.com/LMCache/LMCache/pull/7148">#7148</a></p>
 </div>
-<footer class="post-footer"><ul class="post-tags"><li><span>LMCache</span></li></ul></footer>
+<footer class="post-footer"><ul class="post-tags"><li><a href="/blog/lmcache/">LMCache</a></li></ul></footer>
 </article>
 </main>
 <footer class="footer">© 2026 Weishu Deng</footer>

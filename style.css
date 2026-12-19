@@ -126,7 +126,7 @@ p { margin: 0; }
 
 /* ---------- shared item rhythm (pubs, open source, experience) ---------- */
 .item, .entry { padding: 16px 0; border-bottom: 1px solid var(--rule); }
-.item:first-child, .entry:first-child, .label + .entry { padding-top: 0; }
+.item:first-child, .entry:first-child, .label + .entry, .label + .item { padding-top: 0; }
 .item:last-child, .entry:last-child, .entry:has(+ .label) { border-bottom: 0; padding-bottom: 0; }
 
 .item-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

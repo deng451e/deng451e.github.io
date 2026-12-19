@@ -64,6 +64,14 @@ figcaption { margin: 8px auto 0; color: var(--caption); font-size: 15px; line-he
              font-size: 15px; display: flex; justify-content: space-between; }
 .site-nav a { color: var(--secondary); text-decoration: none; }
 .site-nav a:hover { color: var(--primary); }
+.series { margin: 0 0 20px; padding: 12px 18px; border: 1px solid var(--border); border-radius: var(--radius);
+          font-size: 15px; color: var(--secondary); }
+.series-name { font-weight: 600; color: var(--primary); }
+.series ol { margin: 4px 0 0; padding-inline-start: 22px; }
+.series li { margin: 2px 0; }
+.series a { color: var(--primary); text-decoration: none; box-shadow: 0 1px 0 var(--tertiary); }
+.series a:hover { box-shadow: 0 1px 0 var(--primary); }
+.series .current { color: var(--primary); font-weight: 600; }
 .post-footer { margin-top: 56px; }
 .post-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
 .post-tags span { display: block; padding: 0 14px; line-height: 34px; font-size: 14px; color: var(--secondary);
@@ -78,6 +86,7 @@ figcaption { margin: 8px auto 0; color: var(--caption); font-size: 15px; line-he
 <h1 class="post-title">Prefetching by Reference with <em>Shadow L1</em></h1>
 <div class="post-meta">Date: December 12, 2026 | Estimated Reading Time: 3 min | Author: Weishu Deng</div>
 </header>
+<nav class="series" aria-label="LMCache series"><div class="series-name">LMCache series</div><ol><li><span class="current">Prefetching by Reference with Shadow L1</span> (this post)</li><li><a href="/blog/cxl-sharing/">Sharing KV Cache over CXL with Shadow L1</a></li></ol></nav>
 <details class="toc"><summary>Table of Contents</summary><ul><li><a href="#why-we-need-a-shadow-l1">Why we need a shadow L1</a></li><li><a href="#how-a-shadow-l1-works">How a shadow L1 works</a></li><li><a href="#the-shadow-l1-unblocks-gdr">The shadow L1 unblocks GDR</a></li><li><a href="#evaluations">Evaluations</a></li><li><a href="#future-with-shadow-l1">Future with shadow L1</a></li></ul></details>
 <div class="post-content">
 <p>An LMCache multi-process (MP) server stores the KV cache in tiers and checks them in order on lookup. On a miss in local memory (L1), the lookup extends to L2: local storage or another server's memory. On a match, the MP server first prefetches the KV cache into local L1, and the engine retrieves it when ready. Over time, warm data stays in L1 and cold data is evicted when it fills.</p>

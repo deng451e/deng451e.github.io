@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LMCache series — Weishu Deng</title>
-<meta name="description" content="A series of posts on KV-cache data paths in LMCache, starting with the shadow L1: prefetching by reference, GPUDirect RDMA, and sharing over CXL.">
+<meta name="description" content="Toward a distributed LMCache">
 <meta name="author" content="Weishu Deng">
 <link rel="canonical" href="https://deng451e.github.io/blog/lmcache/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23138a9c'/%3E%3Ctext x='32' y='42' font-family='Helvetica,Arial,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EWD%3C/text%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:title" content="LMCache series">
-<meta property="og:description" content="A series of posts on KV-cache data paths in LMCache, starting with the shadow L1: prefetching by reference, GPUDirect RDMA, and sharing over CXL.">
+<meta property="og:description" content="Toward a distributed LMCache">
 <meta property="og:url" content="https://deng451e.github.io/blog/lmcache/">
 <meta property="og:image" content="https://deng451e.github.io/blog/shadow-l1-gdr/fig2-gdr-workflow.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -107,16 +107,16 @@ figcaption { margin: 8px auto 0; color: var(--caption); font-size: 15px; line-he
 <header class="post-header">
 <h1 class="post-title">LMCache</h1>
 </header>
-<p class="series-intro">Posts on KV-cache data paths in <a href="https://github.com/LMCache/LMCache">LMCache</a>, starting with the shadow L1.</p>
+<p class="series-intro">Toward a distributed <a href="https://github.com/LMCache/LMCache">LMCache</a></p>
 <ul class="post-list">
 <li class="post-entry">
-<h2><span class="num">1.</span>Prefetching by Reference with Shadow L1</h2>
+<h2>Prefetching by Reference with Shadow L1</h2>
 <p>Prefetching the KV cache by reference and loading it straight into GPU memory via GPUDirect RDMA.</p>
 <div class="post-meta">December 12, 2026</div>
 <a class="entry-link" aria-label="Prefetching by Reference with Shadow L1" href="/blog/shadow-l1-gdr/"></a>
 </li>
 <li class="post-entry">
-<h2><span class="num">2.</span>Sharing KV Cache over CXL with Shadow L1</h2>
+<h2>Sharing KV Cache over CXL with Shadow L1</h2>
 <p>Borrowing a peer's KV cache in place from a shared CXL memory pool, with no copy between servers.</p>
 <div class="post-meta">December 18, 2026</div>
 <a class="entry-link" aria-label="Sharing KV Cache over CXL with Shadow L1" href="/blog/cxl-sharing/"></a>

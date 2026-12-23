@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integrating GPUDirect File Systems into LMCache</title>
+<meta name="description" content="With a shadow L1, an LMCache server can borrow KV cache files from a file system and read them straight into GPU staging at retrieve, with no copy held in local memory.">
+<style>
+:root {
+  --main-width: 720px; --gap: 24px; --content-gap: 20px; --radius: 8px;
+  --theme: #fff; --primary: #1e1e1e; --secondary: #6c6c6c; --tertiary: #d6d6d6;
+  --content: #1f1f1f; --caption: #888; --code-bg: #f5f5f5; --border: #eee;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--theme); color: var(--primary);
+  font-family: -apple-system, BlinkMacSystemFont, "segoe ui", Roboto, Oxygen, Ubuntu,
+    Cantarell, "open sans", "helvetica neue", sans-serif;
+  font-size: 18px; line-height: 1.6; word-break: break-word;
+}
+a { color: inherit; }
+.main { max-width: calc(var(--main-width) + var(--gap) * 2); margin: auto;
+        padding: var(--gap); min-height: calc(100vh - 120px); }
+.post-header { margin: 24px auto var(--content-gap); }
+.post-title { margin: 0 0 4px; font-size: clamp(22px, calc((100vw - 48px) / 22.5), 32px);
+              line-height: 1.2; font-weight: 700; }
+.post-title em { font-style: italic; }
+.post-meta { color: var(--secondary); font-size: 14px; }
+.toc { margin: 0 0 40px; border: 1px solid var(--border); background: var(--code-bg);
+       border-radius: var(--radius); padding: 0.4em; font-size: 16px; }
+.toc summary { cursor: pointer; margin-inline-start: 20px; padding: 6px 0; font-weight: 500; }
+.toc ul { list-style: none; margin: 4px 0 6px; padding-inline-start: 28px; }
+.toc li { margin: 2px 0; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+.post-content { color: var(--content); font-size: 16px; }
+.post-content h2 { margin: 40px 0 16px; font-size: 24px; line-height: 1.2; color: var(--primary); }
+.post-content p { margin: 0 0 var(--content-gap); }
+.post-content ul.runin { list-style: none; padding: 0; margin: 0 0 var(--content-gap); }
+.post-content ul.runin li { margin: 0 0 10px; }
+.post-content a { box-shadow: 0 1px 0 var(--primary); text-decoration: none; }
+.post-content strong { color: var(--primary); }
+.post-content code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em;
+                     background: var(--code-bg); border-radius: 4px; padding: 1px 5px; white-space: nowrap; }
+figure { margin: 30px 0; text-align: center; }
+figure img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.scroll { overflow-x: auto; }
+.data { margin: 0 0 var(--content-gap); }
+.data table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.data th, .data td { padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+.data th { border-bottom: 2px solid var(--tertiary); font-weight: 600; }
+.data .n { text-align: right; font-variant-numeric: tabular-nums; }
+.copy { font: inherit; font-size: 14px; margin: 0 0 8px; padding: 8px 14px; min-height: 40px; cursor: pointer;
+        border: 1px solid var(--tertiary); border-radius: var(--radius); background: var(--code-bg); color: var(--primary); }
+.copy:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+figcaption { margin: 8px auto 0; color: var(--caption); font-size: 15px; line-height: 1.35;
+             max-width: 92%; }
+.footer { max-width: calc(var(--main-width) + var(--gap) * 2); margin: auto;
+          padding: calc((var(--gap) + 10px) / 2) var(--gap); text-align: center;
+          color: var(--secondary); font-size: 12px; }
+</style>
+<meta name="author" content="Weishu Deng">
+<link rel="canonical" href="https://deng451e.github.io/blog/file-dma/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Ctext x='32' y='42' font-family='Helvetica,Arial,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EWD%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Integrating GPUDirect File Systems into LMCache">
+<meta property="og:description" content="With a shadow L1, an LMCache server can borrow KV cache files from a file system and read them straight into GPU staging at retrieve, with no copy held in local memory.">
+<meta property="og:url" content="https://deng451e.github.io/blog/file-dma/">
+<meta property="og:image" content="https://deng451e.github.io/blog/file-dma/fig1-file-dma-workflow.png">
+<meta property="article:published_time" content="2026-12-22">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+.site-nav { max-width: calc(var(--main-width) + var(--gap) * 2); margin: auto; padding: 16px var(--gap) 0;
+             font-size: 15px; display: flex; justify-content: space-between; }
+.site-nav a { color: var(--secondary); text-decoration: none; }
+.site-nav a:hover { color: var(--primary); }
+.series { margin: 0 0 20px; padding: 12px 18px; border: 1px solid var(--border); border-radius: var(--radius);
+          font-size: 15px; color: var(--secondary); }
+.series-name { font-weight: 600; color: var(--primary); }
+.series ol { margin: 4px 0 0; padding-inline-start: 22px; }
+.series li { margin: 2px 0; }
+.series a { color: var(--primary); text-decoration: none; box-shadow: 0 1px 0 var(--tertiary); }
+.series a:hover { box-shadow: 0 1px 0 var(--primary); }
+.series-name a { box-shadow: none; }
+.series .current { color: var(--primary); font-weight: 600; }
+.post-footer { margin-top: 56px; }
+.post-tags a { text-decoration: none; }
+.post-tags a:hover { background: var(--border); }
+.post-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.post-tags a { display: block; padding: 0 14px; line-height: 34px; font-size: 14px; color: var(--secondary);
+                  background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); }
+</style>
+</head>
+<body>
+<nav class="site-nav"><a href="/">← Weishu Deng</a><a href="/#blog">All posts</a></nav>
+<main class="main">
+<article class="post-single">
+<header class="post-header">
+<h1 class="post-title">Integrating GPUDirect File Systems into LMCache</h1>
+<div class="post-meta">Date: December 22, 2026 | Estimated Reading Time: 1 min | Author: Weishu Deng</div>
+</header>
+<nav class="series" aria-label="LMCache series"><div class="series-name"><a href="/blog/lmcache/">LMCache series</a></div><ol><li><a href="/blog/shadow-l1-gdr/">Prefetching by Reference with Shadow L1</a></li><li><a href="/blog/cxl-sharing/">Sharing KV Cache over CXL with Shadow L1</a></li><li><span class="current">Integrating GPUDirect File Systems into LMCache</span> (this post)</li></ol></nav>
+<details class="toc"><summary>Table of Contents</summary><ul><li><a href="#evaluation">Evaluation</a></li></ul></details>
+<div class="post-content">
+<p>Building on the <a href="/blog/shadow-l1-gdr/">shadow L1 design</a>, we are adding support for GPUDirect file systems to the LMCache MP server, through its file-system load/store interface. On a lookup (Figure 1), the fs_native L2 adapter finds the KV cache file (1, 2), gets its path (3) and records it in the shadow L1 (4). Nothing is read yet. At retrieve, the file is read into the GPU staging buffer (5). On a file system with GPUDirect Storage, such as NFS over RDMA, Lustre or WekaFS, the file system client moves the bytes to the GPU itself, and they never pass through local memory.</p>
+<figure><img loading="lazy" src="fig1-file-dma-workflow.png" alt="The FILE_DMA workflow"><figcaption>Figure 1: The FILE_DMA workflow; the file system (yellow) is outside LMCache.</figcaption></figure>
+<p><strong>Why a software DMA abstraction:</strong> The other direct load paths abstract hardware the MP server drives itself. A file system is software outside the MP server that moves the bytes, so LMCache only asks it to read a file into a GPU buffer. FILE_DMA needs no file-system-specific code.</p>
+<h2 id="evaluation">Evaluation</h2>
+<p><em>End-to-end benchmarks will be presented once we test on hardware with a GPUDirect file system. Broader integration and testing with other GPUDirect file systems are now unlocked.</em></p>
+<p><strong>Related pull request:</strong> <a href="https://github.com/LMCache/LMCache/pull/7732">#7732</a></p>
+</div>
+<footer class="post-footer"><ul class="post-tags"><li><a href="/blog/lmcache/">LMCache</a></li></ul></footer>
+</article>
+</main>
+<footer class="footer">© 2026 Weishu Deng</footer>
+  <script data-goatcounter="https://deng451e.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <script>
+    // Count clicks on outbound links as GoatCounter events (shown under "Events").
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href]');
+      if (!a || a.getAttribute('href').charAt(0) === '#' || !window.goatcounter || !window.goatcounter.count) return;
+      var text = a.textContent.replace(/\s+/g, ' ').trim();
+      var item = a.closest('.item');
+      var venue = item && a.classList.contains('chip') ? item.querySelector('.venue') : null;
+      if (venue) text = venue.textContent.trim() + ' ' + text;
+      window.goatcounter.count({ path: 'blog/file-dma: ' + text, title: a.href, event: true });
+    });
+  </script>
+</body>
+</html>

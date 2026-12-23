@@ -103,12 +103,12 @@ figcaption { margin: 8px auto 0; color: var(--caption); font-size: 15px; line-he
 <nav class="series" aria-label="LMCache series"><div class="series-name"><a href="/blog/lmcache/">LMCache series</a></div><ol><li><a href="/blog/shadow-l1-gdr/">Prefetching by Reference with Shadow L1</a></li><li><a href="/blog/cxl-sharing/">Sharing KV Cache over CXL with Shadow L1</a></li><li><span class="current">Integrating GPUDirect File Systems into LMCache</span> (this post)</li></ol></nav>
 <details class="toc"><summary>Table of Contents</summary><ul><li><a href="#evaluation">Evaluation</a></li></ul></details>
 <div class="post-content">
-<p>Building on the <a href="/blog/shadow-l1-gdr/">shadow L1 design</a>, we are adding support for GPUDirect file systems to the LMCache MP server, through its file-system load/store interface. On a lookup (Figure 1), the fs_native L2 adapter finds the KV cache file (1, 2), gets its path (3) and records it in the shadow L1 (4). Nothing is read yet. At retrieve, the file is read into the GPU staging buffer (5). On a file system with GPUDirect Storage, such as NFS over RDMA, Lustre or WekaFS, the file system client moves the bytes to the GPU itself, and they never pass through local memory.</p>
+<p>Building on the <a href="/blog/shadow-l1-gdr/">shadow L1 design</a>, the LMCache MP server now supports GPUDirect-capable file systems through its file-system load/store interface. On a lookup (Figure 1), the fs_native L2 adapter finds the KV cache file (1, 2), gets its path (3) and records it in the shadow L1 (4). Nothing is read yet. At retrieve, the file is read into the GPU staging buffer (5). On a file system with GPUDirect Storage, such as NFS over RDMA, Lustre or WekaFS, the file system client moves the bytes to the GPU itself, and they never pass through local memory.</p>
 <figure><img loading="lazy" src="fig1-file-dma-workflow.png" alt="The FILE_DMA workflow"><figcaption>Figure 1: The FILE_DMA workflow; the file system (yellow) is outside LMCache.</figcaption></figure>
 <p><strong>Why a software DMA abstraction:</strong> The other direct load paths abstract hardware the MP server drives itself. A file system is software outside the MP server that moves the bytes, so LMCache only asks it to read a file into a GPU buffer. FILE_DMA needs no file-system-specific code.</p>
 <h2 id="evaluation">Evaluation</h2>
 <p><em>End-to-end benchmarks will be presented once we test on hardware with a GPUDirect file system. Broader integration and testing with other GPUDirect file systems are now unlocked.</em></p>
-<p><strong>Related pull request:</strong> <a href="https://github.com/LMCache/LMCache/pull/7732">#7732</a></p>
+<p><strong>Related pull request:</strong> <a href="https://github.com/LMCache/LMCache/pull/7732">#7732</a> (merged)</p>
 </div>
 <footer class="post-footer"><ul class="post-tags"><li><a href="/blog/lmcache/">LMCache</a></li></ul></footer>
 </article>
